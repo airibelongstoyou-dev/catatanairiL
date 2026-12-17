@@ -1,9 +1,8 @@
-const CACHE = 'keep-pwa-v2';
+const CACHE = 'keep-pwa-v3';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon.svg',
   './icon-192.png',
   './icon-512.png'
 ];
@@ -11,7 +10,7 @@ const ASSETS = [
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE)
-      .then((c) => Promise.allSettled(ASSETS.map((a) => c.add(a))))
+      .then((c) => c.addAll(ASSETS))
       .then(() => self.skipWaiting())
   );
 });
@@ -29,15 +28,21 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return;
 
+  // Tangani navigasi halaman (penting untuk WebAPK saat pertama kali dibuka)
+  if (e.request.mode === 'navigate') {
+    e.respondWith(
+      fetch(e.request).catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
+
   e.respondWith(
-    fetch(e.request)
-      .then((resp) => {
+    caches.match(e.request).then((cached) => {
+      return cached || fetch(e.request).then((resp) => {
         const copy = resp.clone();
         caches.open(CACHE).then((c) => c.put(e.request, copy));
         return resp;
-      })
-      .catch(() =>
-        caches.match(e.request).then((cached) => cached || caches.match('./index.html'))
-      )
+      });
+    })
   );
 });
