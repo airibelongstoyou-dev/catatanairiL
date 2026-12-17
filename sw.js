@@ -1,16 +1,17 @@
-const CACHE = 'keep-pwa-v3';
+const CACHE = 'keep-pwa-v4';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './icon-maskable.png'
 ];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE)
-      .then((c) => c.addAll(ASSETS))
+      .then((c) => Promise.allSettled(ASSETS.map((a) => c.add(a))))
       .then(() => self.skipWaiting())
   );
 });
@@ -28,10 +29,15 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return;
 
-  // Tangani navigasi halaman (penting untuk WebAPK saat pertama kali dibuka)
   if (e.request.mode === 'navigate') {
     e.respondWith(
-      fetch(e.request).catch(() => caches.match('./index.html'))
+      fetch(e.request)
+        .then((resp) => {
+          const copy = resp.clone();
+          caches.open(CACHE).then((c) => c.put(e.request, copy));
+          return resp;
+        })
+        .catch(() => caches.match('./index.html') || caches.match('./'))
     );
     return;
   }
