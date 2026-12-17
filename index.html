@@ -3,11 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Aplikasi catatan sederhana bergaya Google Keep dengan tema warna, latar belakang foto, pengingat, dan sinkronisasi Google Drive.">
 <meta name="theme-color" content="#F5F5F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Catatan Keep">
 <title>Catatan Keep</title>
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -198,17 +203,8 @@ input,textarea{font-family:inherit}
 <div id="toast" class="toast"></div>
 
 <script>
-/* =========================================================
-   GOOGLE DRIVE SYNC (OPSIONAL)
-   Isi dengan Web Client ID dari Google Cloud Console
-   (OAuth Client ID tipe "Web application", Authorized JS origin:
-    https://airibelongstoyou-dev.github.io)
-   Biarkan "" jika belum ingin mengaktifkan sinkronisasi.
-========================================================= */
 const GOOGLE_CLIENT_ID = "";
-
 const STORE_KEY = 'keep_notes_v1';
-
 const COLORS = ['#FFFFFF','#EFA8A8','#E69660','#ECF0A6','#BFE3B5','#B2DFDB'];
 
 const SAX_SVG = `<svg viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg"><g fill="#ffffff" fill-opacity="0.38">
@@ -262,7 +258,6 @@ let searchQuery = '';
 let saveTimer = null;
 const shownReminders = new Set();
 
-/* ============ STORAGE ============ */
 function loadNotes(){
   try{
     const raw = localStorage.getItem(STORE_KEY);
@@ -271,11 +266,8 @@ function loadNotes(){
   }catch(e){ notes = []; }
 }
 function saveNotes(){
-  try{
-    localStorage.setItem(STORE_KEY, JSON.stringify(notes));
-  }catch(e){
-    toast('Penyimpanan penuh. Hapus beberapa foto background.');
-  }
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(notes)); }
+  catch(e){ toast('Penyimpanan penuh. Hapus beberapa foto background.'); }
 }
 function newId(){
   if(window.crypto && crypto.randomUUID) return crypto.randomUUID();
@@ -284,7 +276,6 @@ function newId(){
 function getCurrent(){ return notes.find(n => n.id === currentId); }
 function nowIso(){ return new Date().toISOString(); }
 
-/* ============ TOAST ============ */
 let toastTimer = null;
 function toast(msg){
   const el = $('#toast');
@@ -294,7 +285,6 @@ function toast(msg){
   toastTimer = setTimeout(()=> el.classList.remove('show'), 2200);
 }
 
-/* ============ HOME RENDER ============ */
 function renderList(){
   const list = $('#noteList');
   list.innerHTML = '';
@@ -379,7 +369,6 @@ function buildCard(n){
   return card;
 }
 
-/* ============ EDITOR ============ */
 function createNote(){
   const n = {
     id: newId(), title: '', content: '',
@@ -403,9 +392,7 @@ function openEditor(id){
   applyEditorLook();
   $('#screenHome').classList.remove('active');
   $('#screenEditor').classList.add('active');
-  if(!n.content){
-    setTimeout(()=> $('#noteBody').focus(), 80);
-  }
+  if(!n.content) setTimeout(()=> $('#noteBody').focus(), 80);
 }
 
 function commitEditor(){
@@ -492,7 +479,6 @@ function insertAtCursor(text){
   scheduleSave();
 }
 
-/* ============ OVERLAY & SHEETS ============ */
 function showOverlay(el){
   $('#overlay').hidden = false;
   el.hidden = false;
@@ -579,7 +565,6 @@ function toLocalInput(d){
   return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
-/* ============ FILE PICKER ============ */
 function handleFile(file){
   if(!file) return;
   const reader = new FileReader();
@@ -611,12 +596,11 @@ function handleFile(file){
   reader.readAsDataURL(file);
 }
 
-/* ============ REMINDER ============ */
 function showReminder(n){
   const text = (n.title || '(Tanpa Judul)') + '\n' + (n.content || '');
   if('Notification' in window && Notification.permission === 'granted'){
     try{
-      new Notification('Pengingat Catatan', { body: text, icon: 'icon.svg' });
+      new Notification('Pengingat Catatan', { body: text, icon: './icon-192.png' });
       return;
     }catch(e){}
   }
@@ -637,7 +621,6 @@ function checkReminders(){
   });
 }
 
-/* ============ GOOGLE DRIVE (OPSIONAL) ============ */
 let tokenClient = null;
 let gToken = null;
 let gEmail = '';
@@ -662,19 +645,14 @@ async function initGoogle(){
       client_id: GOOGLE_CLIENT_ID,
       scope: 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email openid',
       callback: async (resp) => {
-        if(resp.error){
-          toast('Login gagal: ' + resp.error);
-          return;
-        }
+        if(resp.error){ toast('Login gagal: ' + resp.error); return; }
         gToken = resp.access_token;
         await fetchEmail();
         updateGoogleBtn();
         await syncNow(true);
       }
     });
-  }catch(e){
-    console.warn('GIS gagal dimuat', e);
-  }
+  }catch(e){ console.warn('GIS gagal dimuat', e); }
 }
 
 function updateGoogleBtn(){
@@ -768,9 +746,7 @@ async function syncNow(showToast){
   }
 }
 
-/* ============ EVENT BINDING ============ */
 function bindEvents(){
-  // Tab filter
   document.querySelectorAll('.tab').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
@@ -780,20 +756,16 @@ function bindEvents(){
     });
   });
 
-  // Search
   $('#searchInput').addEventListener('input', (e) => {
     searchQuery = e.target.value;
     renderList();
   });
 
-  // FAB
   $('#fab').addEventListener('click', createNote);
 
-  // Editor inputs
   $('#noteTitle').addEventListener('input', scheduleSave);
   $('#noteBody').addEventListener('input', scheduleSave);
 
-  // Editor buttons
   $('#btnBack').addEventListener('click', closeEditor);
 
   $('#btnPin').addEventListener('click', () => {
@@ -824,7 +796,6 @@ function bindEvents(){
     showOverlay($('#moreSheet'));
   });
 
-  // Clear bg
   $('#btnClearBg').addEventListener('click', () => {
     const n = getCurrent();
     if(!n) return;
@@ -836,7 +807,6 @@ function bindEvents(){
     renderSheet();
   });
 
-  // Popup pilih foto
   $('#pickPhoto').addEventListener('click', () => $('#filePicker').click());
   $('#pickFolder').addEventListener('click', () => $('#filePicker').click());
   $('#filePicker').addEventListener('change', (e) => {
@@ -845,10 +815,8 @@ function bindEvents(){
     e.target.value = '';
   });
 
-  // Overlay
   $('#overlay').addEventListener('click', hideOverlays);
 
-  // Reminder popup
   $('#remSave').addEventListener('click', () => {
     const n = getCurrent();
     if(!n) return;
@@ -875,7 +843,6 @@ function bindEvents(){
     toast('Pengingat dihapus');
   });
 
-  // More menu
   $('#actDelete').addEventListener('click', () => {
     const n = getCurrent();
     if(!n) return;
@@ -917,7 +884,6 @@ function bindEvents(){
     renderList();
   });
 
-  // Google button
   $('#btnGoogle').addEventListener('click', () => {
     if(!tokenClient) return;
     if(!gToken){
@@ -928,7 +894,6 @@ function bindEvents(){
   });
 }
 
-/* ============ INIT ============ */
 loadNotes();
 bindEvents();
 renderList();
@@ -936,10 +901,11 @@ checkReminders();
 setInterval(checkReminders, 10000);
 initGoogle();
 
-if('serviceWorker' in navigator){
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  });
+/* Daftarkan Service Worker langsung tanpa menunggu event load */
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js', { scope: './' })
+    .then(reg => console.log('SW terdaftar:', reg.scope))
+    .catch(err => console.warn('SW gagal:', err));
 }
 </script>
 </body>
