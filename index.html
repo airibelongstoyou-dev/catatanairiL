@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catatan Keep - Aplikasi Catatan Sederhana dengan Sinkronisasi Google Drive</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+            background: #F8F9FA;
+            color: #202124;
+            line-height: 1.6;
+        }
+        header {
+            background: #FFFFFF;
+            border-bottom: 1px solid #E0E0E0;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+        }
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            color: #202124;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        nav a {
+            color: #5F6368;
+            text-decoration: none;
+            margin-left: 20px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        nav a:hover { color: #1A73E8; }
+        .hero {
+            background: linear-gradient(135deg, #FFF8B8 0%, #F6E2DD 50%, #D4E4ED 100%);
+            padding: 80px 24px;
+            text-align: center;
+        }
+        .hero h1 {
+            font-size: 38px;
+            margin-bottom: 16px;
+            color: #202124;
+        }
+        .hero p {
+            font-size: 18px;
+            max-width: 640px;
+            margin: 0 auto 28px;
+            color: #3C4043;
+        }
+        .badge {
+            display: inline-block;
+            background: #1A73E8;
+            color: #FFFFFF;
+            padding: 12px 28px;
+            border-radius: 24px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 15px;
+        }
+        .section {
+            max-width: 960px;
+            margin: 48px auto;
+            padding: 0 24px;
+        }
+        .section h2 {
+            text-align: center;
+            margin-bottom: 32px;
+            font-size: 26px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        .card h3 {
+            margin-bottom: 10px;
+            color: #1A73E8;
+            font-size: 18px;
+        }
+        footer {
+            background: #FFFFFF;
+            border-top: 1px solid #E0E0E0;
+            text-align: center;
+            padding: 28px 16px;
+            margin-top: 60px;
+            font-size: 13px;
+            color: #5F6368;
+        }
+        footer a {
+            color: #1A73E8;
+            text-decoration: none;
+            margin: 0 10px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">💡 Catatan Keep</div>
+        <nav>
+            <a href="index.html">Beranda</a>
+            <a href="privacy.html">Kebijakan Privasi</a>
+            <a href="terms.html">Ketentuan Layanan</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h1>Catatan Keep</h1>
+        <p>Aplikasi pencatat desktop yang cepat, ringan, dan mendukung kustomisasi warna, latar belakang, pengingat, serta sinkronisasi aman ke akun Google Drive pribadi Anda.</p>
+        <a href="#fitur" class="badge">Lihat Fitur</a>
+    </section>
+
+    <section class="section" id="fitur">
+        <h2>Fitur Utama</h2>
+        <div class="grid">
+            <div class="card">
+                <h3>📝 Catatan & Pengingat</h3>
+                <p>Buat catatan dengan judul, isi, daftar centang, sematkan catatan penting, dan atur pengingat waktu.</p>
+            </div>
+            <div class="card">
+                <h3>🎨 Warna & Latar Belakang</h3>
+                <p>Personalisasi tampilan catatan dengan berbagai pilihan warna dan tema latar belakang atau foto kustom.</p>
+            </div>
+            <div class="card">
+                <h3>☁️ Sinkronisasi Google Drive</h3>
+                <p>Masuk dengan akun Google Anda untuk mencadangkan dan memulihkan catatan di folder tersembunyi Google Drive (<code>appDataFolder</code>) saat berpindah perangkat.</p>
+            </div>
+            <div class="card">
+                <h3>🔒 Privasi Terjaga</h3>
+                <p>Data catatan disimpan secara lokal di perangkat Anda dan hanya diunggah ke ruang penyimpanan Google Drive milik Anda sendiri.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 Catatan Keep. Semua hak dilindungi.</p>
+        <p style="margin-top:8px;">
+            <a href="privacy.html">Kebijakan Privasi</a> |
+            <a href="terms.html">Ketentuan Layanan</a> |
+            <a href="mailto:yamada.ryo7156@gmail.com">Kontak Developer</a>
+        </p>
+    </footer>
+</body>
+</html>
