@@ -1,17 +1,18 @@
 {
-  "id": "./",
+  "id": "/catatanairiL/",
   "name": "Catatan Keep",
   "short_name": "Keep",
   "description": "Aplikasi catatan sederhana bergaya Google Keep dengan tema warna, latar belakang foto, pengingat, dan sinkronisasi Google Drive.",
   "lang": "id",
   "dir": "ltr",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/catatanairiL/",
+  "scope": "/catatanairiL/",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#F5F5F5",
   "theme_color": "#F5F5F5",
   "prefer_related_applications": false,
+  "categories": ["productivity", "utilities"],
   "icons": [
     {
       "src": "icon-192.png",
