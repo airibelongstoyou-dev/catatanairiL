@@ -1,20 +1,29 @@
 import os
-from PIL import Image, ImageOps
+from PIL import Image
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-INPUT = os.path.join(BASE, "logo_baru.png")   # ganti nama file gambarmu di sini
+SOURCE_IMG = os.path.join(BASE, "custom_icon.png")
 
-def buat_ikon(path, size, output_name):
-    img = Image.open(path).convert("RGBA")
-    # Potong tengah jadi kotak 1:1
-    img = ImageOps.fit(img, (size, size), method=Image.Resampling.LANCZOS)
-    out = os.path.join(BASE, output_name)
-    img.save(out, "PNG")
-    print("Tersimpan:", out)
+def generate_icons():
+    if not os.path.exists(SOURCE_IMG):
+        print("Error: Letakkan gambar 'custom_icon.png' di folder yang sama dulu!")
+        return
+
+    img = Image.open(SOURCE_IMG).convert("RGBA")
+
+    # 1. Buat icon-192.png dan icon-512.png (Standar)
+    img.resize((192, 192), Image.Resampling.LANCZOS).save(os.path.join(BASE, "icon-192.png"), "PNG")
+    img.resize((512, 512), Image.Resampling.LANCZOS).save(os.path.join(BASE, "icon-512.png"), "PNG")
+
+    # 2. Buat icon-maskable.png (Diberi margin aman 15% agar tidak terpotong launcher Android)
+    maskable_bg = Image.new("RGBA", (512, 512), "#F5F5F5") # Warna latar bisa diganti sesuai warna tepi gambarmu
+    inner_size = int(512 * 0.76)
+    img_small = img.resize((inner_size, inner_size), Image.Resampling.LANCZOS)
+    offset = (512 - inner_size) // 2
+    maskable_bg.paste(img_small, (offset, offset), img_small)
+    maskable_bg.save(os.path.join(BASE, "icon-maskable.png"), "PNG")
+
+    print("Berhasil! Semua ikon baru siap di-upload ke GitHub.")
 
 if __name__ == "__main__":
-    if not os.path.exists(INPUT):
-        print("File tidak ditemukan:", INPUT)
-    else:
-        buat_ikon(INPUT, 192, "icon-192.png")
-        buat_ikon(INPUT, 512, "icon-512.png")
+    generate_icons()
